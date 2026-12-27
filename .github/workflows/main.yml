@@ -1,1 +1,42 @@
+name: Build PAYY Streaming Mod
 
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'payy-live.zip'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Extract source
+        run: unzip -q payy-live.zip -d source
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            21
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 9.8.0
+
+      - name: Build for Minecraft 1.21.11
+        working-directory: source/payy-live
+        run: gradle :1.21.11:remapJar --stacktrace
+
+      - name: List output
+        working-directory: source/payy-live
+        run: find . -path ./.gradle -prune -o -name '*.jar' -path '*build/libs*' -print
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: payy-1.21.11-jar
+          path: source/payy-live/versions/1.21.11/build/libs/*.jar
+          if-no-files-found: error
