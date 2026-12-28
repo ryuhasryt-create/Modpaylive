@@ -16,12 +16,20 @@ jobs:
       - name: Extract source
         run: unzip -q payy-live.zip -d source
 
+      # Gradle itself must run on JDK 25 (the Loom plugin for Minecraft 26.x needs it).
+      # JDK 21 is installed too and is used to compile the 1.21.11 build.
+      # The LAST version listed becomes JAVA_HOME, so 25 goes last.
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: |
-            25
             21
+            25
+
+      - name: Show Java
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME"
+          java -version
 
       - uses: gradle/actions/setup-gradle@v5
         with:
